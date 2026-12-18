@@ -127,7 +127,16 @@ class Hub:
     def start_mouse(self):
         if self.fixture:return
         if self.mouse or not self.old or not self.serial or self.target()!=self.serial or self.serial!=self.intent_serial or self.port!=self.intent_port:return
-        if not self.old.PY.is_file():self.notice='找不到配套的鼠标引擎。';return
+        # Earlier engines may predate our cross-version panel mutex. Never stop them.
+        # The portable interpreter can be this very bridge, so exclude only its own PID.
+        try:others=self.old.legacy()
+        except (OSError,ValueError,AttributeError,subprocess.SubprocessError):others=None
+        if others is None or any(pid!=os.getpid() for pid in others):
+            self.wanted=False;self.intent_serial=None;self.intent_port=None;self.mouse_status='off'
+            self.notice='旧版鼠标正在运行；请先退出旧版再开启。' if others is not None else '无法核对旧版鼠标；没有启动第二套监听。'
+            return
+        if not self.old.PY.is_file():
+            self.wanted=False;self.intent_serial=None;self.intent_port=None;self.notice='找不到配套的鼠标引擎。';return
         env={**os.environ,'INPUTSHARE_SESSION_ADB_PORT':str(self.port),'INPUTSHARE_15_PREFS':json.dumps(self.p),'INPUTSHARE_EXPECTED_USB':self.serial}
         self.bound=self.serial
         p=subprocess.Popen([str(self.old.PY),'-I','-S','-B','-X','utf8','-u',str(Path(__file__).resolve()),'--worker'],

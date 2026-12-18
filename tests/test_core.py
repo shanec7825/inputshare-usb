@@ -43,6 +43,15 @@ class Tests(unittest.TestCase):
   from unittest.mock import Mock
   h.image_proc=Mock();h.image_proc.poll.return_value=None
   with patch('subprocess.Popen',side_effect=AssertionError('spawned')):h.command({'op':'images'})
+ def test_pre_mutex_legacy_guard(self):
+  from unittest.mock import Mock
+  for pids,reason in (([os.getpid(),111111],'旧版鼠标正在运行'),(None,'无法核对'),([os.getpid()],'找不到配套')):
+   h=bridge.Hub(True,{});h.fixture=False;h.old=Mock()
+   h.old.legacy.return_value=pids;h.old.PY.is_file.return_value=False
+   h.wanted=True;h.port=h.intent_port=5037;h.serial=h.intent_serial='test_demo'
+   with patch.object(h,'target',return_value=h.serial),patch.object(subprocess,'Popen',side_effect=AssertionError('started duplicate')):
+    h.start_mouse()
+   self.assertFalse(h.wanted);self.assertIn(reason,h.notice)
  def test_clipboard_and_audio_off_on_open(self):
   with tempfile.TemporaryDirectory() as d:
    h=bridge.Hub(False,{},Path(d)/'p');self.assertFalse(h.wanted);self.assertEqual(h.relay.state,'off');self.assertIsNone(h.image_proc)
