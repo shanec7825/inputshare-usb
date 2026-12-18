@@ -1,0 +1,10 @@
+# Dependencies and redistribution
+
+This repository contains source for the desktop control panel, its local process coordinator, audio routing, and file transport. It does not redistribute third-party runtimes, APKs, compiled programs, or the optional local pointer/image adapter.
+
+* **Windows desktop layer**: Windows PowerShell 5.1, .NET Framework 4.8 WPF, Windows Forms notification icon. Windows compiles the C# desktop shell locally. [Microsoft WPF overview](https://learn.microsoft.com/dotnet/desktop/wpf/overview/)
+* **Python**: Python 3.10 or newer, standard library only. No third-party Python packages needed for file/audio services. [Python downloads](https://www.python.org/downloads/windows/)
+* **Android Debug Bridge**: obtain the current tools directly from [Android SDK Platform Tools](https://developer.android.com/tools/releases/platform-tools). Supply the path in local configuration. Keep any existing ADB setup; this program does not replace it.
+* **scrcpy**: tested command-line feature set: version **5.1**, [official release](https://github.com/Genymobile/scrcpy/releases/tag/v5.1). The published `scrcpy-win64-v5.1.zip` SHA-256 is `c605b06a5875f54dcceecc499dcee0eca0e3102ecfacf738660c12dbcbdc78d4`. Obtain the complete original package and retain its license notices. `--no-video --no-control --require-audio --audio-source=output` sends playback to the PC, not mic input.
+* **Optional pointer, text and clipboard image adapter**: when a user points `legacyRoot` at an existing compatible local installation, the new program talks to that adapter. This is not a downloadable component of the public repository. Fidelity of clipboard handoffs and actual media playback requires user testing on the selected device. The upstream [InputShare](https://github.com/InputShare/InputShare) project and ClipDesk are not bundled; an arbitrary upstream installation is not a drop-in replacement for the adapter.
+* This project grants no new license for any third-party component. This source snapshot does not designate an outbound license for the author's code.
